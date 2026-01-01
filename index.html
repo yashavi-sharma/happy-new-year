@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>For You ❤️</title>
+
+<style>
+body{
+  margin:0;
+  height:100vh;
+  font-family:'Segoe UI',sans-serif;
+  background:linear-gradient(135deg,#ffdde1,#ee9ca7);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  color:white;
+  overflow:hidden;
+}
+
+.container{
+  text-align:center;
+  padding:20px;
+  max-width:90%;
+}
+
+.hidden{display:none;}
+
+h1{
+  font-size:26px;
+  animation: glow 2s infinite alternate;
+}
+
+@keyframes glow{
+  from{text-shadow:0 0 5px #fff;}
+  to{text-shadow:0 0 20px #fff;}
+}
+
+button{
+  padding:12px 30px;
+  border:none;
+  border-radius:30px;
+  background:white;
+  color:#ff4d6d;
+  font-size:16px;
+  margin-top:20px;
+  cursor:pointer;
+}
+
+/* PHOTO FRAME */
+.photo-frame{
+  width:100%;
+  max-width:320px;
+  height:260px;
+  margin:20px auto 0;
+  border-radius:22px;
+  overflow:hidden;
+}
+
+.photo{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  opacity:0;
+  transform:translateX(40px) scale(1.06);
+  transition:opacity 1.6s ease, transform 2.6s ease;
+}
+
+.photo.show{
+  opacity:1;
+  transform:translateX(0) scale(1);
+}
+
+.photo.left{
+  transform:translateX(-40px) scale(1.06);
+}
+
+.memory{
+  font-size:18px;
+  margin-top:15px;
+  min-height:60px;
+}
+
+/* TICKET */
+.ticket-wrap{display:flex;justify-content:center;}
+
+.ticket{
+  display:flex;
+  background:#ff5fa2;
+  color:white;
+  border-radius:25px;
+  overflow:hidden;
+  box-shadow:0 10px 25px rgba(0,0,0,0.25);
+}
+
+.ticket-main{
+  padding:25px 30px;
+  position:relative;
+}
+
+.ticket-main::before,
+.ticket-main::after{
+  content:"";
+  position:absolute;
+  width:24px;
+  height:24px;
+  background:#ee9ca7;
+  border-radius:50%;
+  right:-12px;
+}
+.ticket-main::before{top:20px;}
+.ticket-main::after{bottom:20px;}
+
+.ticket-side{
+  background:#ff2f92;
+  padding:15px 12px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+}
+
+.ticket-side span{
+  transform:rotate(90deg);
+  font-size:12px;
+  letter-spacing:2px;
+}
+
+/* KISS */
+#kiss{
+  font-size:90px;
+  opacity:0;
+  transform:scale(0);
+  transition:1.4s;
+}
+
+/* END */
+#end{
+  font-size:32px;
+  margin-top:20px;
+  animation: glow 2s infinite alternate;
+  display:none;
+}
+
+/* FLOATING HEARTS */
+.heart{
+  position:fixed;
+  bottom:-20px;
+  animation: float 6s linear infinite;
+}
+@keyframes float{
+  to{transform:translateY(-120vh);}
+}
+
+/* HEART BURST */
+.burst{
+  position:fixed;
+  font-size:24px;
+  animation: burst 1.6s ease-out forwards;
+}
+@keyframes burst{
+  from{opacity:1; transform:scale(1);}
+  to{
+    opacity:0;
+    transform:translate(
+      calc(-50px + 100px * var(--x)),
+      calc(-50px + 100px * var(--y))
+    ) scale(1.8);
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- 🎵 BACKGROUND MUSIC -->
+<audio id="bgMusic" loop>
+  <source src="music.mp3" type="audio/mpeg">
+</audio>
+
+<!-- STEP 1 -->
+<div class="container" id="step1">
+  <h1>💌 Tap The Heart</h1>
+  <p>This is just for you❤️</p>
+  <button onclick="start()">❤️ Tap Here</button>
+</div>
+
+<!-- STEP 2 -->
+<div class="container hidden" id="step2">
+  <h1>Our Memories ✨</h1>
+  <div class="photo-frame">
+    <img id="img" class="photo" src="photo1.jpg">
+  </div>
+  <div class="memory" id="text"></div>
+  <button onclick="nextSection()">Next ➜</button>
+</div>
+
+<!-- STEP 3 -->
+<div class="container hidden" id="step3">
+  <h1>🎟️ Get Your Ticket</h1>
+  <p>Only for you 👀</p>
+  <button onclick="showTicket()">Get Ticket 🎫</button>
+</div>
+
+<!-- STEP 4 -->
+<div class="container hidden" id="step4">
+  <div class="ticket-wrap">
+    <div class="ticket">
+      <div class="ticket-main">
+        <h2>LOVE TICKET</h2>
+        <p>Unlimited Smiles 😄</p>
+        <p>Unlimited Kisses 💋</p>
+        <p>Valid forever 💕 Only for you 🫵🏼</p>
+      </div>
+      <div class="ticket-side" onclick="kissMoment()">
+        <span>TAP HERE 😍</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FINAL -->
+<div class="container hidden" id="final">
+  <div id="kiss">💋</div>
+  <div id="end">I LOVE YOU BABBAYY JII❤️</div>
+</div>
+
+<script>
+let photos=[
+  "photo1.jpg",
+  "photo2.jpg",
+  "photo3.jpg",
+  "photo4.jpg",
+  "photo5.jpg"
+];
+
+let texts=[
+  "APKE SATH HAR EK PAL BOHT SPECIAL RAHA HAII 💕",
+  "MERE LIFE ME AAYE MAI APKO DIL SE SHUKRIYA KARTI HU 🌸",
+  "YEH 2025 WAISE BURA TO THA BUT ACCHI CHIJ YEH THI KI MAI APSE MIL TO PAAYII ❤️",
+  "APKE SATH HASNA MERI FAVOURITE HABIT BAN GAYI 😄",
+  "AP HAMESHA MERA SAFE PLACE RAHOGE 💖"
+];
+
+let i=0;
+
+/* ❤️ START + MUSIC */
+function start(){
+  const music=document.getElementById("bgMusic");
+  music.volume=0.7;
+  music.play().catch(()=>{});
+
+  step1.classList.add("hidden");
+  step2.classList.remove("hidden");
+  showSlide();
+
+  setInterval(()=>{
+    i=(i+1)%photos.length;
+    showSlide();
+  },3800);
+}
+
+function showSlide(){
+  img.classList.remove("show","left");
+  setTimeout(()=>{
+    img.src=photos[i];
+    text.innerText=texts[i];
+    if(i%2===0) img.classList.add("left");
+    img.classList.add("show");
+  },400);
+}
+
+function nextSection(){
+  step2.classList.add("hidden");
+  step3.classList.remove("hidden");
+}
+
+function showTicket(){
+  step3.classList.add("hidden");
+  step4.classList.remove("hidden");
+}
+
+/* 💋 KISS + HEART BURST */
+function kissMoment(){
+  step4.classList.add("hidden");
+  final.classList.remove("hidden");
+
+  kiss.style.opacity=1;
+  kiss.style.transform="scale(1.6)";
+
+  for(let i=0;i<18;i++){
+    let h=document.createElement("div");
+    h.className="burst";
+    h.innerHTML="❤️";
+    h.style.left="50%";
+    h.style.top="50%";
+    h.style.setProperty("--x",Math.random());
+    h.style.setProperty("--y",Math.random());
+    document.body.appendChild(h);
+    setTimeout(()=>h.remove(),1600);
+  }
+
+  setTimeout(()=>{
+    kiss.style.opacity=0;
+    end.style.display="block";
+  },1800);
+}
+
+/* FLOATING HEARTS */
+setInterval(()=>{
+  let h=document.createElement("div");
+  h.className="heart";
+  h.innerHTML="❤️";
+  h.style.left=Math.random()*100+"vw";
+  h.style.fontSize=(12+Math.random()*18)+"px";
+  document.body.appendChild(h);
+  setTimeout(()=>h.remove(),6000);
+},300);
+</script>
+
+</body>
+</html>
